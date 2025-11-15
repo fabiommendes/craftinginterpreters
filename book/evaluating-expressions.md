@@ -122,7 +122,7 @@ we jam all sorts of logic into the tree classes.
 [interpreter design pattern]: https://en.wikipedia.org/wiki/Interpreter_pattern
 
 Instead, we're going to reuse our groovy [Single dispatch][] pattern. In the
-previous chapter, we created `pretty()` single dispatwch function. It took in a
+previous chapter, we created `pretty()` single dispatch function. It took in a
 syntax tree and recursively traversed it, building up a string which it
 ultimately returned. That's almost exactly what a real interpreter does, except
 instead of concatenating strings, it computes values.
@@ -359,6 +359,8 @@ def divide(left: float, right: float) -> float:
     else:
         return float("-inf")
 ```
+
+<aside name="subtle">
 
 Did you notice we pinned down a subtle corner of the language semantics here? In
 a binary expression, we evaluate the operands in left-to-right order. If those
@@ -801,7 +803,7 @@ constructor:
 ```python
 # lox/__main__.py Lox method
 def __init__(self, interactive: bool = False):
-    self.environment = Env()
+    self.environment: Env = {}
     self.interactive = interactive
 ```
 
