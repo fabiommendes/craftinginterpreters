@@ -634,7 +634,7 @@ Python would share that single dictionary instance across all instances of
 `Env`. In fact, newer versions of Python will even stop us from doing that and
 raise an error during initialization.
 
-</span>
+</aside>
 
 There’s a Python dict in there to store the bindings. It uses bare strings for
 the keys, not tokens. A token represents a unit of code at a specific place in
@@ -661,7 +661,7 @@ dictionaries:
 
 ```python
 # lox/env.py Env method
-def __setitem__(self, name: str, value: Value) -> None:
+def __setitem__(self, name: str, value: T) -> None:
     self.values[name] = value
 ```
 
@@ -718,8 +718,8 @@ So, to keep the two modes consistent, we'll allow it -- at least for global
 variables. Once a variable exists, we need a way to look it up.
 
 ```python
-# lox/types.py Env method
-def __getitem__(self, name: str) -> Value:
+# lox/env.py Env method
+def __getitem__(self, name: str) -> T:
     if name in self.values:
         return self.values[name]
     raise NameError(name)
@@ -1120,7 +1120,7 @@ of using `__setitem__()` on Env, it calls this new method:
 
 ```python
 # lox/env.py Env method
-def assign(self, name: str, value: Value) -> None:
+def assign(self, name: str, value: T) -> None:
     if name in self.values:
         self.values[name] = value
     else:
@@ -1351,9 +1351,9 @@ with support for this nesting. First, we give each environment a reference to
 its enclosing one.
 
 ```python
-# lox/types.py replace Env fields
+# lox/env.py replace Env fields
     ...
-    values: dict[str, Value] = field(default_factory=dict)
+    values: dict[str, T] = field(default_factory=dict)
     enclosing: Env | None = None
     ...
 ```
@@ -1377,7 +1377,7 @@ assume everyone is living on the bleeding edge.
 </aside>
 
 ```python
-# lox/types.py Env method
+# lox/env.py Env method
 def push(self) -> Env:
     return Env(enclosing=self)
 ```
@@ -1388,7 +1388,7 @@ with existing variables and they need to walk the chain to find them. First,
 lookup:
 
 ```python
-# lox/types.py Env.__getitem__
+# lox/env.py Env.__getitem__
 # Before raising
     ...
     if self.enclosing is not None:
